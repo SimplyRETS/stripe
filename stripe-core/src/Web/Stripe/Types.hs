@@ -560,7 +560,7 @@ instance FromJSON SubscriptionId where
 -- | Subscription Object
 data Subscription = Subscription {
       subscriptionId                    :: SubscriptionId
-    , subscriptionPlan                  :: Plan
+    , subscriptionPlan                  :: Maybe Plan
     , subscriptionObject                :: Text
     , subscriptionStart                 :: UTCTime
     , subscriptionStatus                :: SubscriptionStatus
@@ -572,7 +572,7 @@ data Subscription = Subscription {
     , subscriptionTrialStart            :: Maybe UTCTime
     , subscriptionTrialEnd              :: Maybe UTCTime
     , subscriptionCanceledAt            :: Maybe UTCTime
-    , subscriptionQuantity              :: Quantity
+    , subscriptionQuantity              :: Maybe Quantity
     , subscriptionApplicationFeePercent :: Maybe Double
     , subscriptionDiscount              :: Maybe Discount
     , subscriptionMetaData              :: MetaData
@@ -584,7 +584,7 @@ data Subscription = Subscription {
 instance FromJSON Subscription where
    parseJSON (Object o) =
        Subscription <$> (SubscriptionId <$> o .: "id")
-                    <*> o .: "plan"
+                    <*> o .:? "plan"
                     <*> o .: "object"
                     <*> (fromSeconds <$> o .: "start")
                     <*> o .: "status"
@@ -596,7 +596,7 @@ instance FromJSON Subscription where
                     <*> (fmap fromSeconds <$> o .:? "trial_start")
                     <*> (fmap fromSeconds <$> o .:? "trial_end")
                     <*> (fmap fromSeconds <$> o .:? "canceled_at")
-                    <*> (Quantity <$> o .:  "quantity")
+                    <*> (fmap Quantity <$> o .:?  "quantity")
                     <*> o .:? "application_fee_percent"
                     <*> o .:? "discount"
                     <*> o .: "metadata"
